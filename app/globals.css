@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #0c0c0e;
+  --foreground: #f0ebe4;
+  --muted: #5e5b57;
+  --accent: #c4a882;
+  --wire: #1e1e22;
+}
+
+html {
+  background-color: #0c0c0e;
+}
+
+body {
+  background-color: #0c0c0e;
+  color: #f0ebe4;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: #c4a882;
+  color: #0c0c0e;
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0c0c0e;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2a2a2e;
+}
