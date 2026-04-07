@@ -1,44 +1,75 @@
-export type TripStatus = "planned" | "imminent" | "in-planning" | "completed";
+export type TripStatus = 'imminent' | 'planned' | 'in-planning' | 'completed'
+export type ActivityCategory = 'architecture' | 'food' | 'nature' | 'driving' | 'accommodation' | 'culture' | 'hiking' | 'beach'
+
+export interface Activity {
+  time?: string
+  title: string
+  description: string
+  category: ActivityCategory
+}
+
+export interface ItineraryDay {
+  day: number
+  date?: string
+  location: string
+  country: string
+  drivingKm?: number
+  overnight: string
+  activities: Activity[]
+}
 
 export interface BudgetItem {
-  category: string;
-  amount: number; // EUR
-  notes?: string;
+  category: string
+  estimated: number
+  notes?: string
 }
 
 export interface Accommodation {
-  name: string;
-  city: string;
-  checkIn: string; // DD/MM/YYYY
-  checkOut: string; // DD/MM/YYYY
-  pricePerNight?: number; // EUR
-  notes?: string;
+  name: string
+  city: string
+  checkIn: string
+  checkOut: string
+  pricePerNight: number
+  status: 'confirmed' | 'to-book' | 'candidate'
+  link?: string
+  notes?: string
 }
 
-export interface Day {
-  date: string; // DD/MM/YYYY
-  location: string;
-  description: string;
-  highlights?: string[];
-  distanceKm?: number;
+export interface MapStop {
+  name: string
+  coordinates: [number, number]
+  nights?: number
+  isHighlight?: boolean
+}
+
+export interface LogisticsItem {
+  item: string
+  done: boolean
+  priority: 'high' | 'normal'
 }
 
 export interface Trip {
-  slug: string;
-  title: string;
-  status: TripStatus;
-  startDate: string; // DD/MM/YYYY
-  endDate: string; // DD/MM/YYYY
-  durationDays: number;
-  countries: string[];
-  baseLocation?: string;
-  route?: string[];
-  summary: string;
+  slug: string
+  title: string
+  subtitle: string
+  status: TripStatus
+  coverImage?: string
+  countries: string[]
+  tags: string[]
+  startDate?: string
+  endDate?: string
+  mapType: 'route' | 'cities'
+  mapStops: MapStop[]
+  itinerary?: ItineraryDay[]
   budget?: {
-    total: number;
-    breakdown: BudgetItem[];
-  };
-  accommodations?: Accommodation[];
-  itinerary?: Day[];
-  tags: string[];
+    items: BudgetItem[]
+    currency: 'EUR'
+    notes?: string
+  }
+  accommodation?: Accommodation[]
+  logistics?: {
+    documents: LogisticsItem[]
+    packing: LogisticsItem[]
+    notes?: string
+  }
 }

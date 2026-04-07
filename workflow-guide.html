@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Full Stack Workflow Guide — Claude Code + VS Code + GitHub + Vercel</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+
+  :root {
+    --bg: #0c0c0e;
+    --surface: #111114;
+    --surface2: #18181c;
+    --border: #222228;
+    --accent: #e8d5a3;
+    --accent2: #7eb8d4;
+    --accent3: #c97b5a;
+    --text: #d8d4cc;
+    --text-dim: #6b6860;
+    --text-bright: #f0ece4;
+    --phase-1: #7eb8d4;
+    --phase-2: #a8c97e;
+    --phase-3: #c97b5a;
+    --phase-4: #b07ed4;
+    --phase-5: #d4a87e;
+    --phase-6: #7ed4b0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.75;
+    font-size: 15px;
+  }
+
+  .grain {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.025;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  }
+
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 80px 60px 60px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 24px;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 5vw, 56px);
+    font-weight: 900;
+    color: var(--text-bright);
+    line-height: 1.15;
+    margin-bottom: 20px;
+  }
+
+  .subtitle {
+    color: var(--text-dim);
+    font-size: 14px;
+    max-width: 580px;
+    line-height: 1.8;
+  }
+
+  .stack-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 32px;
+  }
+
+  .pill {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    padding: 5px 12px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+  }
+
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 60px 120px;
+  }
+
+  .toc {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    padding: 32px 36px;
+    margin: 48px 0;
+    border-left: 3px solid var(--accent);
+  }
+
+  .toc-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 18px;
+  }
+
+  .toc ol {
+    list-style: none;
+    counter-reset: toc;
+  }
+
+  .toc ol li {
+    counter-increment: toc;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  .toc ol li:last-child { border-bottom: none; }
+
+  .toc ol li::before {
+    content: counter(toc, decimal-leading-zero);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    min-width: 24px;
+  }
+
+  .phase {
+    margin-top: 72px;
+  }
+
+  .phase-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 32px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .phase-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+  }
+
+  .phase-bar {
+    height: 1px;
+    width: 40px;
+    background: currentColor;
+    opacity: 0.4;
+  }
+
+  .phase-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text-bright);
+  }
+
+  .phase-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    padding: 3px 9px;
+    border-radius: 2px;
+    margin-left: auto;
+    letter-spacing: 0.1em;
+  }
+
+  .step {
+    margin-bottom: 40px;
+    padding: 28px 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    position: relative;
+  }
+
+  .step-num {
+    position: absolute;
+    top: -10px;
+    left: 24px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    background: var(--bg);
+    padding: 0 8px;
+    color: var(--text-dim);
+    letter-spacing: 0.12em;
+  }
+
+  .step-title {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text-bright);
+    margin-bottom: 12px;
+  }
+
+  .step p {
+    color: var(--text);
+    margin-bottom: 12px;
+    font-size: 14px;
+  }
+
+  .step p:last-child { margin-bottom: 0; }
+
+  .why {
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-left: 2px solid var(--accent);
+    background: rgba(232, 213, 163, 0.04);
+  }
+
+  .why-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .why p {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-bottom: 0;
+  }
+
+  code, .cmd {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 2px 7px;
+    color: var(--accent2);
+    border-radius: 2px;
+  }
+
+  .cmd-block {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-left: 2px solid var(--accent2);
+    padding: 16px 20px;
+    margin: 12px 0;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--accent2);
+    white-space: pre;
+    overflow-x: auto;
+    line-height: 1.7;
+  }
+
+  .warn {
+    background: rgba(201, 123, 90, 0.07);
+    border: 1px solid rgba(201, 123, 90, 0.25);
+    border-left: 2px solid var(--accent3);
+    padding: 14px 18px;
+    margin: 14px 0;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  .warn strong {
+    color: var(--accent3);
+    font-size: 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .note {
+    background: rgba(126, 184, 212, 0.06);
+    border: 1px solid rgba(126, 184, 212, 0.2);
+    border-left: 2px solid var(--accent2);
+    padding: 14px 18px;
+    margin: 14px 0;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  .note strong {
+    color: var(--accent2);
+    font-size: 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  ul.checklist {
+    list-style: none;
+    margin-top: 10px;
+  }
+
+  ul.checklist li {
+    padding: 4px 0 4px 20px;
+    position: relative;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  ul.checklist li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--text-dim);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 60px 0;
+  }
+
+  .sub-guide {
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--phase-4);
+    background: var(--surface);
+    padding: 36px 40px;
+    margin-top: 72px;
+  }
+
+  .sub-guide-eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--phase-4);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .sub-guide h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-bright);
+    margin-bottom: 20px;
+  }
+
+  .skill-step {
+    margin-bottom: 28px;
+    padding: 22px 26px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+
+  .skill-step-title {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    color: var(--text-bright);
+    margin-bottom: 10px;
+  }
+
+  .flow-diagram {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0;
+    margin: 24px 0;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+  }
+
+  .flow-node {
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .flow-arrow {
+    padding: 0 6px;
+    color: var(--text-dim);
+    font-size: 13px;
+  }
+
+  .context-bar {
+    margin: 14px 0;
+    height: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .context-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #a8c97e, #d4a87e, #c97b5a);
+  }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 40px 60px;
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+  }
+
+  @media (max-width: 640px) {
+    header, main, footer { padding-left: 24px; padding-right: 24px; }
+    header { padding-top: 48px; }
+  }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+
+<header>
+  <div class="eyebrow">Complete Development Workflow</div>
+  <h1>Build & Deploy Websites<br>with Claude Code</h1>
+  <p class="subtitle">A detailed, step-by-step guide covering the full workflow from zero to a live website — using Claude Code as the primary builder, VS Code as the environment, GitHub as version control, and Vercel as the host.</p>
+  <div class="stack-pills">
+    <span class="pill">Claude Code</span>
+    <span class="pill">VS Code / Cursor</span>
+    <span class="pill">Git + GitHub</span>
+    <span class="pill">Vercel</span>
+    <span class="pill">Claude Skills</span>
+    <span class="pill">Node.js</span>
+  </div>
+</header>
+
+<main>
+
+  <div class="toc">
+    <div class="toc-title">Contents</div>
+    <ol>
+      <li>Phase 1 — Machine Setup (one-time)</li>
+      <li>Phase 2 — Project Initialization</li>
+      <li>Phase 3 — Building with Claude Code</li>
+      <li>Phase 4 — Connecting to GitHub</li>
+      <li>Phase 5 — Deploying with Vercel</li>
+      <li>Phase 6 — The Ongoing Update Loop</li>
+      <li>Sub-Guide — Claude Skills Integration</li>
+    </ol>
+  </div>
+
+  <!-- PHASE 1 -->
+  <div class="phase">
+    <div class="phase-header">
+      <span class="phase-num">PHASE 01</span>
+      <div class="phase-bar" style="color: var(--phase-1)"></div>
+      <h2 class="phase-title">Machine Setup</h2>
+      <span class="phase-label" style="color: var(--phase-1); border: 1px solid var(--phase-1)20; background: rgba(126,184,212,0.05);">ONE-TIME</span>
+    </div>
+
+    <div class="step">
+      <span class="step-num">STEP 01</span>
+      <div class="step-title">Install Node.js</div>
+      <p>Go to <strong>nodejs.org</strong> and download the LTS version. Install it. Node.js is a JavaScript runtime — it's what allows your computer to run JavaScript outside of a browser. Claude Code requires it to function.</p>
+      <p>Verify it installed correctly by opening a terminal and running:</p>
+      <div class="cmd-block">node --version
+npm --version</div>
+      <p>Both should return a version number. If they do, Node is installed.</p>
+      <div class="why">
+        <span class="why-label">Why</span>
+        <p>Claude Code is itself a Node.js application. Without Node, you cannot install or run it. npm (Node Package Manager) is also installed alongside Node and is what you use to install Claude Code and future project dependencies.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <span class="step-num">STEP 02</span>
+      <div class="step-title">Install Claude Code via npm</div>
+      <p>In your terminal, run:</p>
+      <div class="cmd-block">npm install -g @anthropic-ai/claude-code</div>
+      <p>The <code>-g</code> flag installs it globally — meaning it's available from any folder on your machine, not just one project.</p>
+      <p>Once installed, verify with:</p>
+      <div class="cmd-block">claude --version</div>
+      <div class="why">
+        <span class="why-label">Why</span>
+        <p>Claude Code is the AI agent that will write your code. It's not a website or chat interface — it's a command-line tool that runs inside your terminal, reads your files, and makes changes directly to your codebase. It needs to be installed globally so you can invoke it from any project folder.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <span class="step-num">STEP 03</span>
+      <div class="step-title">Authenticate Claude Code with your Anthropic account</div>
+      <p>Run:</p>
+      <div class="cmd-block">claude</div>
+      <p>It will open a browser window asking you to log in to your Anthropic account (claude.ai). Authorize it. Claude Code now has access to Claude's models and can bill against your account.</p>
+      <div class="warn">
+        <strong>Cost Awareness</strong>
+        Claude Code consumes API tokens. Each message sent to Claude costs credits. For a medium-sized project, expect usage similar to having many long conversations. Use the Max plan or monitor your API billing dashboard.
+      </div>
+    </div>
+
+    <div class="step">
+      <span class="step-num">STEP 04</span>
+      <div class="step-title">Install VS Code or Cursor</div>
+      <p>Download <strong>VS Code</strong> from code.visualstudio.com or <strong>Cursor</strong> from cursor.sh. Install it normally.</p>
+      <p>In VS Code, install the following extensions (click the Extensions icon in the sidebar, search by name):</p>
+      <ul class="checklist">
+        <li>GitLens — enriched Git history inside the editor</li>
+        <li>Prettier — automatic code formatting</li>
+        <li>ESLint — catches code errors in real time</li>
+        <li>One of the framework extensions if relevant (e.g., ES7+ React Snippets for React projects)</li>
+      </ul>
+      <div class="why">
+        <span class="why-label">Why</span>
+        <p>VS Code / Cursor is where you read, review, and occasionally edit the code Claude writes. Claude Code works in the terminal and modifies files directly — VS Code is your visual window into those files. Cursor adds an extra layer: AI that understands your entire codebase and can assist beyond what Claude Code does in the terminal.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <span class="step-num">STEP 05</span>
+      <div class="step-title">Install Git and create a GitHub account</div>
+      <p>Git download: <strong>git-scm.com</strong>. Install with defaults. Then create a free account at <strong>github.com</strong>.</p>
+      <p>After installing Git, configure your identity (required for commits):</p>
+      <div class="cmd-block">git config --global user.name "Your Name"
+git config --global user.email "you@email.com"</div>
+      <div class="why">
+        <span class="why-label">Why</span>
+        <p>Git is the versioning system. Every "save" you make to your project creates a snapshot. If Claude breaks something, you can roll back to the last working snapshot. GitHub stores all those snapshots in the cloud so they're not only on your computer. Git and GitHub are not optional — without them you have no safety net and no connection to Vercel's automated deployments.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <span class="step-num">STEP 06</span>
+      <div class="step-title">Create a Vercel account</div>
+      <p>Go to <strong>vercel.com</strong> → Sign Up → Continue with GitHub. This links your Vercel account directly to your GitHub repositories, which is what enables automatic deployments later.</p>
+      <div class="why">
+        <span class="why-label">Why</span>
+        <p>Vercel needs read access to your GitHub repos to detect when you push new code and trigger a rebuild. Signing up through GitHub grants this automatically. If you sign up with email instead, you'll need to connect GitHub manually later.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 2 -->
+  <div class="phase">
+    <div class="phase-header">
+      <span class="phase-num">PHASE 02</span>
+      <div class="phase-bar" style="color: var(--phase-2)"></div>
+      <h2 class="phase-title">Project Initialization</h2>
+      <span class="phase-label" style="color: var(--phase-2); border: 1px solid var(--phase-2)20; background: rgba(168,201,126,0.05);">PER PROJECT</span>
+    </div>
+
+    <div class="step">
+      <span class="step-num">STEP 07</span>
+      <div class="step-title">Create your project folder</div>
+      <p>On your computer, create a folder where your project will live. Name it clearly (e.g., <code>my-portfolio</code> or <code>restaurant-site</code>). No spaces in the name — use hyphens.</p>
+      <p>In your terminal, navigate into it:</p>
+      <div class="cmd-block">cd path/to/your/folder</div>
+      <p>On Mac, you can drag the folder into the terminal window to auto-fill the path. On Windows, use <code>cd</code> normally or right-click the folder and select "Open in Terminal".</p>
+    </div>
+
+    <div class="step">
+      <span class="step-num">STEP 08</span>
+      <div class="step-title">Initialize Git in the project</div>
+      <div class="cmd-block">git init</div>
+      <p>This creates a hidden <code>.git</code> folder inside your project. That folder is Git's database — it tracks every change from this point forward. The folder itself is invisible in Finder/Explorer but VS Code can see it.</p>
+      <div class="why">
+        <span class="why-label">Why</span>
+        <p>You do this before writing any code so that every change made from the very beginning is tracked. If you init Git after Claude has already written 400 lines, you lose the history of how you got there — you only get "one big commit" at the start.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <span class="step-num">STEP 09</span>
+      <div class="step-title">Open the folder in VS Code</div>
+      <p>Open VS Code → File → Open Folder → select your project folder. Or from the terminal:</p>
+      <div class="cmd-block">code .</div>
+      <p>The <code>.</code> means "current directory". VS Code opens with the full file tree visible in the left sidebar. It's currently empty — that's expected.</p>
+    </div>
+
+    <div class="step">
+      <span class="step-num">STEP 10</span>
+      <div class="step-title">Create a CLAUDE.md file — the project brief</div>
+      <p>Create a file called <code>CLAUDE.md</code> at the root of your project. This is a plain text file that Claude Code reads every time it starts in this folder. It's Claude's persistent memory about your project.</p>
+      <p>Write inside it everything Claude needs to know:</p>
+      <div class="cmd-block">## Project
+A portfolio website for an architecture student.
+
+## Stack
+- Next.js (React framework)
+- Tailwind CSS for styling
+- Deployed on Vercel
+
+## Design Direction
+Minimal. Dark background. Serif typography. Focus on showcasing 
+project images with very little UI distraction.
+
+## Rules
+- Never use placeholder text — always use realistic content
+- Components go in /components folder
+- Pages go in /app folder (Next.js App Router)
+- Commit after each major feature is complete</div>
+      <div class="why">
+        <span class="why-label">Why</span>
+        <p>Claude Code has no memory between sessions. Every time you open a new Claude Code session, it starts fresh. CLAUDE.md is the solution — it's automatically read at the start of every session so Claude always knows your project context, rules, and preferences without you re-explaining everything. This is one of the most important files in your project.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <span class="step-num">STEP 11</span>
+      <div class="step-title">Create a .gitignore file</div>
+      <p>Create a file called <code>.gitignore</code> at the root. This tells Git which files to ignore — never track and never upload to GitHub.</p>
+      <div class="cmd-block">node_modules/
+.env
+.env.local
+.DS_Store
+.next/
+dist/
+build/</div>
+      <div class="why">
+        <span class="why-label">Why</span>
+        <p><code>node_modules</code> can contain hundreds of thousands of files weighing gigabytes — it's regenerated locally on any machine via <code>npm install</code>, so there's no reason to upload it. <code>.env</code> contains secret API keys — if this goes to GitHub (especially a public repo), your keys are exposed to the internet. The .gitignore prevents both disasters.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 3 -->
+  <div class="phase">
+    <div class="phase-header">
+      <span class="phase-num">PHASE 03</span>
+      <div class="phase-bar" style="color: var(--phase-3)"></div>
+      <h2 class="phase-title">Building with Claude Code</h2>
+      <span class="phase-label" style="color: var(--phase-3); border: 1px solid var(--phase-3)20; background: rgba(201,123,90,0.05);">ONGOING</span>
+    </div>
+
+    <div class="step">
+      <span class="step-num">STEP 12</span>
+      <div class="step-title">Launch Claude Code in your project folder</div>
+      <p>In your terminal, from inside your project folder, run:</p>
+      <div class="cmd-block">claude</div>
+      <p>Claude Code starts and reads your CLAUDE.md automatically. You now have a conversation interface in your terminal where you talk to Claude, and it edits your actual files in real time. VS Code will show the file changes live as Claude writes them.</p>
+      <div class="why">
+        <span class="why-label">Why</span>
+        <p>Claude Code is a "agentic" tool — it doesn't just answer questions, it takes actions. It can create files, write code, run commands, read existing files to understand context, and edit multiple files at once in a coordinated way. It operates on your filesystem directly, which is what makes it different from asking Claude in the browser.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <span class="step-num">STEP 13</span>
+      <div class="step-title">Give Claude a clear initial build instruction</div>
+      <p>Your first message to Claude Code should be a structured, specific task — not a vague idea. Bad: <em>"make me a website"</em>. Good:</p>
+      <div class="cmd-block">Create a Next.js project with Tailwind CSS. The site is a portfolio 
+for an architecture student. It needs:
+- A homepage with a full-screen hero (name + tagline)
+- A Projects section showing 6 cards with image, title, and year
+- An About section with a short bio
+- A simple contact section with email link
+Use dark background (#0c0c0e), Playfair Display for headings, 
+and keep all UI minimal. Set up the file structure correctly 
+for Next.js App Router.</div>
+      <div class="why">
+        <span class="why-label">Why</span>
+        <p>Claude Code works with context. The more precise your instruction, the less back-and-forth correction is needed. Vague prompts produce generic output that requires 10 follow-up corrections. Specific prompts produce code that's close to correct on the first try, saving tokens and time. Think of it as briefing a contractor — specificity upfront reduces rework.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <span class="step-num">STEP 14</span>
+      <div class="step-title">Watch VS Code as Claude writes — review actively</div>
+      <p>While Claude is working, watch the files being created and modified in VS Code. You don't need to understand every line, but you should:</p>
+      <ul class="checklist">
+        <li>Check that the folder structure makes sense (components folder, pages folder, etc.)</li>
+        <li>Read the main page file to see if the structure matches your intent</li>
+        <li>Spot anything obviously wrong (wrong colors, wrong section names, etc.)</li>
+      </ul>
+      <div class="warn">
+        <strong>Critical Warning</strong>
+        Claude Code can generate logic errors even when the code looks right. Do not assume correctness — always run the site and test it visually before committing to Git. Committing broken code isn't catastrophic (Git can roll back), but shipping it to Vercel means your live site is broken.
+      </div>
+    </div>
+
+    <div class="step">
+      <span class="step-num">STEP 15</span>
+      <div class="step-title">Run the site locally to test it</div>
+      <p>Claude will typically install dependencies and give you a command to start the development server. For Next.js it's:</p>
+      <div class="cmd-block">npm run dev</div>
+      <p>Open your browser at <code>http://localhost:3000</code>. This is a local preview — only visible on your machine. Test every section, click every link, resize the window to check mobile responsiveness.</p>
+      <div class="why">
+        <span class="why-label">Why</span>
+        <p>The local dev server hot-reloads — any change saved to a file instantly updates in the browser without refreshing. This is your primary testing environment before anything goes to GitHub or Vercel. Never skip this step. Vercel will deploy whatever you push, errors included.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <span class="step-num">STEP 16</span>
+      <div class="step-title">Iterate — use Claude Code to fix and improve</div>
+      <p>Go back to Claude Code in the terminal and give it feedback on what you see:</p>
+      <div class="cmd-block">The hero section looks good but the Projects cards are too large 
+on mobile — they should stack vertically with a single column 
+on screens under 768px wide. Also the card images are 
+missing rounded corners — add 8px border radius.</div>
+      <p>Claude reads the existing files, understands the current state, and makes targeted edits. Repeat this loop — test, observe, correct — until the build matches your vision.</p>
+      <div class="note">
+        <strong>Context Window</strong>
+        Claude Code has a context window limit. After long sessions, it starts losing precision. At around 70% context usage (Claude Code shows an indicator), use <code>/compact</code> to compress conversation history. At 90%+, start a new session — Claude will re-read CLAUDE.md and the files themselves to rebuild context.
+      </div>
+    </div>
+
+    <div class="step">
+      <span class="step-num">STEP 17</span>
+      <div class="step-title">Commit working checkpoints to Git</div>
+      <p>When a feature is complete and tested, save a snapshot:</p>
+      <div class="cmd-block">git add .
+git commit -m "feat: complete homepage hero and projects section"</div>
+      <p><code>git add .</code> stages all current changes. <code>git commit -m</code> saves them with a message describing what was done.</p>
+      <div class="why">
+        <span class="why-label">Why</span>
+        <p>Commits are checkpoints. If the next feature Claude builds breaks the project, you run <code>git checkout .</code> to instantly restore the last commit — all of Claude's broken changes disappear. Without commits, a bad session can destroy hours of work with no recovery. Commit frequently: after every completed section, component, or feature.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 4 -->
+  <div class="phase">
+    <div class="phase-header">
+      <span class="phase-num">PHASE 04</span>
+      <div class="phase-bar" style="color: var(--phase-4)"></div>
+      <h2 class="phase-title">Connecting to GitHub</h2>
+      <span class="phase-label" style="color: var(--phase-4); border: 1px solid var(--phase-4)20; background: rgba(176,126,212,0.05);">ONCE PER PROJECT</span>
+    </div>
+
+    <div class="step">
+      <span class="step-num">STEP 18</span>
+      <div class="step-title">Create a new repository on GitHub</div>
+      <p>Go to github.com → click the <strong>+</strong> icon → New Repository. Give it the same name as your local folder. Set it to Private if the project is personal or client work. Do <strong>not</strong> initialize with a README or .gitignore (you already have those locally). Click Create Repository.</p>
+      <p>GitHub will show you a page with setup commands. Copy the section that says "push an existing repository".</p>
+    </div>
+
+    <div class="step">
+      <span class="step-num">STEP 19</span>
+      <div class="step-title">Connect your local repo to GitHub and push</div>
+      <p>In your terminal (inside the project folder), run the commands GitHub gave you. They look like this:</p>
+      <div class="cmd-block">git remote add origin https://github.com/yourusername/your-repo.git
+git branch -M main
+git push -u origin main</div>
+      <p><code>git remote add origin</code> — tells your local Git where GitHub is (the "remote").<br>
+      <code>git branch -M main</code> — renames the default branch to "main".<br>
+      <code>git push -u origin main</code> — uploads all commits to GitHub. The <code>-u</code> sets the default so future pushes only need <code>git push</code>.</p>
+      <div class="why">
+        <span class="why-label">Why</span>
+        <p>Until you do this, your project only exists on your computer. After this push, it exists both locally and on GitHub. GitHub is now the "source of truth" that Vercel will watch for changes.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <span class="step-num">STEP 20</span>
+      <div class="step-title">Verify the upload on GitHub</div>
+      <p>Refresh your GitHub repository page. All your project files should appear. Confirm that <code>node_modules</code> is NOT there (the .gitignore worked) and your <code>CLAUDE.md</code> IS there.</p>
+    </div>
+  </div>
+
+  <!-- PHASE 5 -->
+  <div class="phase">
+    <div class="phase-header">
+      <span class="phase-num">PHASE 05</span>
+      <div class="phase-bar" style="color: var(--phase-5)"></div>
+      <h2 class="phase-title">Deploying with Vercel</h2>
+      <span class="phase-label" style="color: var(--phase-5); border: 1px solid var(--phase-5)20; background: rgba(212,168,126,0.05);">ONCE PER PROJECT</span>
+    </div>
+
+    <div class="step">
+      <span class="step-num">STEP 21</span>
+      <div class="step-title">Import your GitHub repository into Vercel</div>
+      <p>Go to <strong>vercel.com</strong> → Dashboard → Add New → Project. Vercel will show you a list of your GitHub repositories. Find your project and click <strong>Import</strong>.</p>
+      <p>Vercel auto-detects the framework (Next.js, Vite, etc.) and pre-fills the build settings. Unless you have a non-standard setup, leave everything as-is.</p>
+      <div class="why">
+        <span class="why-label">Why</span>
+        <p>Vercel's framework detection reads your <code>package.json</code> to identify what kind of project it is. It knows that Next.js uses <code>next build</code> and outputs to a <code>.next</code> folder. It configures the build pipeline automatically — you don't need to configure anything manually for standard projects.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <span class="step-num">STEP 22</span>
+      <div class="step-title">Add environment variables if needed</div>
+      <p>If your project uses a <code>.env.local</code> file (for API keys, database URLs, etc.), add those variables in Vercel's dashboard before deploying. In the import screen, there's an "Environment Variables" section — add each key-value pair manually.</p>
+      <div class="warn">
+        <strong>Never skip this</strong>
+        Environment variables in .env files are NOT uploaded to GitHub (the .gitignore blocks them). Vercel has no way to know about them unless you manually enter them in the dashboard. If you deploy without them, any feature that uses an API key will silently fail on the live site.
+      </div>
+    </div>
+
+    <div class="step">
+      <span class="step-num">STEP 23</span>
+      <div class="step-title">Click Deploy</div>
+      <p>Hit Deploy. Vercel runs the build in its cloud infrastructure. Watch the build logs — they show the same output you'd see running <code>npm run build</code> locally. This takes 30 seconds to 3 minutes depending on project size.</p>
+      <p>When it finishes, Vercel gives you a live URL: <code>your-project.vercel.app</code>. Your site is on the internet.</p>
+    </div>
+
+    <div class="step">
+      <span class="step-num">STEP 24</span>
+      <div class="step-title">Add a custom domain (optional)</div>
+      <p>In Vercel dashboard → your project → Settings → Domains. Type your domain name (e.g., <code>guilherme.com</code>). Vercel gives you DNS records to add to wherever you bought the domain (GoDaddy, Namecheap, Cloudflare, etc.). After DNS propagates (can take up to 48 hours, usually under 1 hour), your site is live on your custom domain with HTTPS auto-configured.</p>
+    </div>
+  </div>
+
+  <!-- PHASE 6 -->
+  <div class="phase">
+    <div class="phase-header">
+      <span class="phase-num">PHASE 06</span>
+      <div class="phase-bar" style="color: var(--phase-6)"></div>
+      <h2 class="phase-title">The Ongoing Update Loop</h2>
+      <span class="phase-label" style="color: var(--phase-6); border: 1px solid var(--phase-6)20; background: rgba(126,212,176,0.05);">EVERY CHANGE</span>
+    </div>
+
+    <p style="font-size:14px; color: var(--text-dim); margin-bottom: 24px;">After the initial setup, every future update follows this exact loop. It becomes muscle memory.</p>
+
+    <div class="flow-diagram">
+      <span class="flow-node">Claude Code edits files</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node">Test locally</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node">git add + commit</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node">git push</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node">Vercel auto-deploys</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node">Live site updated</span>
+    </div>
+
+    <div class="step">
+      <span class="step-num">STEP 25</span>
+      <div class="step-title">Making changes — always through Claude Code</div>
+      <p>Open terminal in your project folder, run <code>claude</code>, tell Claude what to change. Claude reads the existing code, makes targeted edits, and your local files update. Test in the browser at localhost:3000.</p>
+    </div>
+
+    <div class="step">
+      <span class="step-num">STEP 26</span>
+      <div class="step-title">Push to trigger automatic deployment</div>
+      <div class="cmd-block">git add .
+git commit -m "update: new project added to portfolio"
+git push</div>
+      <p>As soon as the push reaches GitHub, Vercel detects it and starts a new build automatically. Within 1-3 minutes the live site reflects the changes. No manual Vercel action required — ever again.</p>
+      <div class="why">
+        <span class="why-label">Why this works</span>
+        <p>When you first deployed, Vercel installed a webhook on your GitHub repository. A webhook is a notification system — GitHub pings Vercel's servers every time a push happens. Vercel receives the ping, pulls the new code, runs the build, and replaces the live deployment atomically. The old version stays active until the new build is confirmed successful, so the site never goes down during updates.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <span class="step-num">STEP 27</span>
+      <div class="step-title">Using branches for experimental changes</div>
+      <p>If you want to test a major change without touching the live site:</p>
+      <div class="cmd-block">git checkout -b feature/new-gallery-layout</div>
+      <p>This creates a new branch. Make your changes, commit, and push this branch. Vercel will create a separate Preview URL for this branch — a completely isolated live preview that does not affect your production site. When you're happy with it, merge it back:</p>
+      <div class="cmd-block">git checkout main
+git merge feature/new-gallery-layout
+git push</div>
+      <p>Production updates. The preview URL is discarded.</p>
+      <div class="why">
+        <span class="why-label">Why</span>
+        <p>Branches let you experiment without risk. Your live site keeps running the last stable version of main while you're testing in the branch. For a client site, this is critical — you never push half-built features to production.</p>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- SUB-GUIDE: CLAUDE SKILLS -->
+  <div class="sub-guide">
+    <div class="sub-guide-eyebrow">Sub-Guide — Advanced Layer</div>
+    <h2>Claude Skills Integration</h2>
+    <p style="font-size:14px; color: var(--text-dim); margin-bottom: 28px; line-height: 1.8;">Claude Skills (also called <strong>.claude/skills</strong> or skill files) are structured instruction documents you write that teach Claude Code how to perform specific, repeatable tasks with precision. They are the mechanism that turns Claude from a general AI into a specialized expert on your project's own conventions and standards.</p>
+
+    <div class="skill-step">
+      <div class="skill-step-title">What a Skill is</div>
+      <p style="font-size:13px; color: var(--text-dim); line-height: 1.75;">A skill is a Markdown file stored in <code>.claude/skills/</code> inside your project. It contains: a description of when to use it, a step-by-step procedure, examples of good and bad output, and constraints. Claude Code reads these files and activates the relevant skill based on your request context.</p>
+      <p style="font-size:13px; color: var(--text-dim); line-height: 1.75; margin-top: 10px;">Think of it as writing a standard operating procedure for Claude — once written, every time it does that task, it follows your exact process, not a generic one.</p>
+    </div>
+
+    <div class="skill-step">
+      <div class="skill-step-title">Step 1 — Create the skills folder</div>
+      <div class="cmd-block">mkdir -p .claude/skills</div>
+      <p style="font-size:13px; color: var(--text-dim); margin-top: 10px;">This creates a hidden <code>.claude</code> folder in your project root with a <code>skills</code> subfolder inside it. Claude Code looks for this path automatically.</p>
+    </div>
+
+    <div class="skill-step">
+      <div class="skill-step-title">Step 2 — Write a skill file</div>
+      <p style="font-size:13px; color: var(--text-dim); margin-bottom: 10px;">Create a file like <code>.claude/skills/new-component.md</code>:</p>
+      <div class="cmd-block">---
+name: new-component
+description: Use this skill whenever creating a new React component
+---
+
+## Rules for all components in this project
+
+1. File goes in /components folder
+2. Use TypeScript (.tsx extension)
+3. Export as default at the bottom, not inline
+4. Use Tailwind for all styling — no inline styles, no CSS modules
+5. Props must be typed with a TypeScript interface at the top of the file
+6. Always include a JSDoc comment above the component describing what it does
+
+## Template
+
+```tsx
+interface ComponentNameProps {
+  // props here
+}
+
+/** Description of what this component does */
+const ComponentName = ({ prop }: ComponentNameProps) => {
+  return (
+    // JSX here
+  );
+};
+
+export default ComponentName;
+```</div>
+      <p style="font-size:13px; color: var(--text-dim); margin-top: 10px;">Now, every time you ask Claude Code to create a new component, it follows this exact structure automatically.</p>
+    </div>
+
+    <div class="skill-step">
+      <div class="skill-step-title">Step 3 — Skills for design consistency</div>
+      <p style="font-size:13px; color: var(--text-dim); margin-bottom: 10px;">Create <code>.claude/skills/design-system.md</code> to enforce visual consistency:</p>
+      <div class="cmd-block">---
+name: design-system
+description: Reference when making styling decisions
+---
+
+## Color Tokens (always use these, never raw hex)
+- Background: bg-stone-950
+- Surface: bg-stone-900
+- Text primary: text-stone-100
+- Text muted: text-stone-400
+- Accent: text-amber-400
+
+## Typography
+- Headings: font-playfair (custom Tailwind class)
+- Body: font-dm-sans
+- Mono: font-ibm-mono
+- Never use font-sans (generic)
+
+## Spacing
+- Section padding: py-24
+- Container max width: max-w-5xl mx-auto px-6
+- Card gap: gap-6
+
+## Rules
+- No drop shadows — use borders for separation
+- Border radius: rounded-sm (2px) only — never rounded-xl or rounded-full
+- Images always have object-cover and a defined aspect ratio</div>
+    </div>
+
+    <div class="skill-step">
+      <div class="skill-step-title">Step 4 — Skills for the commit workflow</div>
+      <p style="font-size:13px; color: var(--text-dim); margin-bottom: 10px;">Create <code>.claude/skills/git-workflow.md</code>:</p>
+      <div class="cmd-block">---
+name: git-workflow
+description: Follow this when committing code
+---
+
+## Commit message format
+Use conventional commits:
+- feat: new feature
+- fix: bug fix
+- style: visual-only change, no logic
+- refactor: code restructure, no behavior change
+- docs: documentation update
+
+## When to commit
+- After each complete section or component is built and tested
+- Before starting a new feature
+- Never commit broken code
+
+## Before committing, always check
+- Site runs without errors on localhost
+- No console errors in browser dev tools
+- Mobile layout tested at 375px width</div>
+    </div>
+
+    <div class="skill-step">
+      <div class="skill-step-title">Step 5 — Invoking skills</div>
+      <p style="font-size:13px; color: var(--text-dim);">Claude Code reads skill files in two ways:</p>
+      <ul class="checklist" style="margin-top: 8px;">
+        <li>Automatically — if the description matches what you're asking, Claude selects the skill on its own</li>
+        <li>Explicitly — you reference it directly: <em>"Using the design-system skill, restyle the Projects section"</em></li>
+      </ul>
+    </div>
+
+    <div class="skill-step">
+      <div class="skill-step-title">How Skills fit into the full workflow</div>
+      <p style="font-size:13px; color: var(--text-dim); margin-bottom: 12px;">Skills operate as a quality layer sitting between your instructions and Claude's output:</p>
+
+      <div class="flow-diagram" style="flex-direction: column; align-items: flex-start; gap: 2px;">
+        <div style="display:flex; align-items:center; gap: 8px;">
+          <span class="flow-node" style="min-width: 200px;">You give Claude a task</span>
+          <span class="flow-arrow">→</span>
+          <span style="font-size:12px; color: var(--text-dim);">e.g., "add a gallery section"</span>
+        </div>
+        <div style="display:flex; align-items:center; gap: 8px; padding-left: 16px;">
+          <span class="flow-arrow" style="transform: rotate(90deg);">↓</span>
+        </div>
+        <div style="display:flex; align-items:center; gap: 8px;">
+          <span class="flow-node" style="min-width: 200px;">Claude reads relevant skills</span>
+          <span class="flow-arrow">→</span>
+          <span style="font-size:12px; color: var(--text-dim);">design-system.md + new-component.md</span>
+        </div>
+        <div style="display:flex; align-items:center; gap: 8px; padding-left: 16px;">
+          <span class="flow-arrow" style="transform: rotate(90deg);">↓</span>
+        </div>
+        <div style="display:flex; align-items:center; gap: 8px;">
+          <span class="flow-node" style="min-width: 200px;">Claude builds constrained output</span>
+          <span class="flow-arrow">→</span>
+          <span style="font-size:12px; color: var(--text-dim);">component matches your exact standards</span>
+        </div>
+        <div style="display:flex; align-items:center; gap: 8px; padding-left: 16px;">
+          <span class="flow-arrow" style="transform: rotate(90deg);">↓</span>
+        </div>
+        <div style="display:flex; align-items:center; gap: 8px;">
+          <span class="flow-node" style="min-width: 200px;">You review + test locally</span>
+          <span class="flow-arrow">→</span>
+          <span style="font-size:12px; color: var(--text-dim);">far fewer corrections needed</span>
+        </div>
+        <div style="display:flex; align-items:center; gap: 8px; padding-left: 16px;">
+          <span class="flow-arrow" style="transform: rotate(90deg);">↓</span>
+        </div>
+        <div style="display:flex; align-items:center; gap: 8px;">
+          <span class="flow-node" style="min-width: 200px;">Commit + push → Vercel deploys</span>
+        </div>
+      </div>
+
+      <p style="font-size:13px; color: var(--text-dim); margin-top: 16px;">Skills do not change the tools in the workflow — they raise the baseline quality of every output Claude produces, reducing the correction loop and producing consistent, professional code aligned with your specific project standards.</p>
+    </div>
+
+    <div class="skill-step">
+      <div class="skill-step-title">Recommended skills to write for any web project</div>
+      <ul class="checklist" style="margin-top: 4px;">
+        <li><code>design-system.md</code> — colors, fonts, spacing, component rules</li>
+        <li><code>new-component.md</code> — file structure, naming, TypeScript patterns</li>
+        <li><code>git-workflow.md</code> — commit standards and testing checklist</li>
+        <li><code>seo.md</code> — meta tags, Open Graph, image alt text requirements</li>
+        <li><code>performance.md</code> — image optimization rules, lazy loading, bundle size awareness</li>
+        <li><code>accessibility.md</code> — ARIA labels, contrast ratios, keyboard nav requirements</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- WHAT CLAUDE CODE CANNOT DO -->
+  <div class="phase">
+    <div class="phase-header">
+      <span class="phase-num">APPENDIX</span>
+      <div class="phase-bar" style="color: var(--text-dim)"></div>
+      <h2 class="phase-title">What Claude Code Cannot Do</h2>
+    </div>
+
+    <div class="step">
+      <span class="step-num">LIMITS</span>
+      <div class="step-title">Understand these before you start</div>
+      <ul class="checklist">
+        <li>Claude Code cannot see your browser — it cannot verify how the site looks visually. That's your job.</li>
+        <li>It cannot run indefinitely — sessions end, context windows fill up, sessions must be restarted periodically.</li>
+        <li>It can produce code that compiles without errors but behaves incorrectly — logic errors require human review.</li>
+        <li>It cannot manage secrets or environment variables for you — you must handle .env files and Vercel's env dashboard manually.</li>
+        <li>It does not know about changes made to files outside of the current session unless you tell it or it reads the files.</li>
+        <li>It cannot purchase domains, manage DNS, or touch Vercel's dashboard — deployment configuration is always manual on first setup.</li>
+      </ul>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <span>Claude Code + VS Code + GitHub + Vercel</span>
+  <span>Complete Workflow Guide — 2026</span>
+</footer>
+
+</body>
+</html>
