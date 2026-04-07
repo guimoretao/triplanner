@@ -123,7 +123,7 @@ export default function BudgetTable({ budget, editMode = false, tripSlug }: Budg
                       <>€{actual > 0 ? actual.toFixed(0) : '—'}</>
                     )}
                   </td>
-                  <td className="text-sm text-muted font-sans py-4 px-4">{('notes' in item && item.notes) || '—'}</td>
+                  <td className="text-sm text-muted font-sans py-4 px-4">{(('notes' in item && item.notes) as string) || '—'}</td>
                 </tr>
               )
             })}
